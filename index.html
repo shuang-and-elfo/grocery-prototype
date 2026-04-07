@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Weekly Grocery Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *::-webkit-scrollbar { display: none !important; width: 0 !important; }
+    * { scrollbar-width: none !important; }
+
+    :root {
+      --bg: #FAF6F0;
+      --card: #fff;
+      --text: #2C2416;
+      --text-mid: #5A4E3E;
+      --text-muted: #8C7E6F;
+      --accent: #3B7A57;
+      --accent-dark: #2D6344;
+      --accent-light: #E8F0EA;
+      --accent-pale: #F2F8F4;
+      --border: #E5DDD3;
+      --gold: #B8860B;
+      --gold-bg: #FEF9ED;
+      --danger: #C0392B;
+      --shadow: 0 2px 8px rgba(44,36,22,0.06);
+      --shadow-lg: 0 4px 20px rgba(44,36,22,0.10);
+      --r: 14px;
+      --r-sm: 10px;
+      --ff: 'Nunito Sans', -apple-system, system-ui, sans-serif;
+      --fh: 'Lora', Georgia, serif;
+    }
+
+    html { font-size: 18px; }
+
+    body {
+      font-family: var(--ff);
+      background: #1a1a1e;
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* ── Phone Device Shell ── */
+    .phone-device {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      border-radius: 52px;
+      background: #0d0d0d;
+      padding: 12px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 20px 60px rgba(0,0,0,0.5),
+        0 0 80px rgba(0,0,0,0.3),
+        inset 0 0 0 2px rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 42px;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Dynamic Island */
+    .phone-notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 34px;
+      background: #0d0d0d;
+      border-radius: 20px;
+      z-index: 50;
+    }
+
+    /* Status Bar */
+    .phone-status-bar {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px 0;
+      height: 54px;
+      background: var(--bg);
+      transition: background 0.18s;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status-time {
+      width: 54px;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-icons svg {
+      display: block;
+    }
+
+    /* Home Indicator */
+    .phone-home-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      background: var(--text);
+      border-radius: 100px;
+      opacity: 0.18;
+      z-index: 50;
+    }
+
+    /* Side buttons (volume + power) */
+    .phone-btn {
+      position: absolute;
+      background: #1c1c1e;
+      border-radius: 2px;
+    }
+    .phone-btn.power {
+      right: -2px;
+      top: 180px;
+      width: 3px;
+      height: 80px;
+    }
+    .phone-btn.vol-up {
+      left: -2px;
+      top: 160px;
+      width: 3px;
+      height: 44px;
+    }
+    .phone-btn.vol-down {
+      left: -2px;
+      top: 216px;
+      width: 3px;
+      height: 44px;
+    }
+    .phone-btn.silent {
+      left: -2px;
+      top: 120px;
+      width: 3px;
+      height: 24px;
+    }
+
+    /* ── Frame ── */
+    #frame {
+      width: 100%;
+      background: var(--bg);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Chrome: progress + budget ── */
+    #chrome {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      transition: background 0.18s;
+    }
+    .welcome-active .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: transparent;
+      color: #fff;
+    }
+    .welcome-active #chrome {
+      display: none;
+    }
+    .welcome-active .phone-notch {
+      background: #000;
+    }
+    #progress-track {
+      height: 3px;
+      background: var(--border);
+      transition: opacity 0.3s;
+    }
+    #progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 0 2px 2px 0;
+    }
+    #budget-chip {
+      display: none;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-pale);
+      text-align: center;
+      border-bottom: 1px solid var(--accent-light);
+    }
+    #budget-chip.visible { display: block; }
+
+    /* ── App content ── */
+    #app {
+      flex: 1;
+      padding: 28px 24px 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #app.fade-out {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.995);
+    }
+
+    /* ── Typography ── */
+    .step {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .step h1 {
+      font-family: var(--fh);
+      font-size: 1.45rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+    .step-desc {
+      color: var(--text-mid);
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 24px;
+      border: 2px solid transparent;
+      border-radius: var(--r);
+      font-family: var(--ff);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      min-height: auto;
+      padding: 12px;
+    }
+    .btn-ghost:hover { background: var(--accent-pale); border-radius: var(--r-sm); }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .step-actions {
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      margin-left: -24px;
+      margin-right: -24px;
+      padding: 16px 24px 32px;
+      background: var(--bg);
+      box-shadow: 0 -12px 24px var(--bg);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Back button ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--ff);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 4px 8px 0;
+      margin-bottom: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .back-btn:hover { color: var(--accent); }
+
+    /* ── Hero / Welcome ── */
+    .step-welcome {
+      text-align: center;
+    }
+    .hero-image {
+      align-self: stretch;
+      margin: -28px -24px 0;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 0;
+      position: relative;
+    }
+    .hero-image::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: linear-gradient(to bottom, transparent, var(--bg));
+      pointer-events: none;
+    }
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .step-welcome h1 {
+      align-self: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 16px;
+      margin-top: 24px;
+    }
+    .step-welcome .step-desc {
+      align-self: center;
+      max-width: 300px;
+      color: var(--text-mid);
+      line-height: 1.5;
+    }
+    .step-welcome .step-actions {
+      align-self: stretch;
+      padding-top: 10px;
+      padding-bottom: 24px;
+    }
+    .welcome-features {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 0;
+      text-align: left;
+      align-self: stretch;
+    }
+    .welcome-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .welcome-feature-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .welcome-feature-text {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-mid);
+      line-height: 1.3;
+    }
+    .welcome-feature-text strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* ── Item tiles (category selection) ── */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .item-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 18px 10px 14px;
+      border: 2.5px solid var(--border);
+      border-radius: var(--r);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: var(--ff);
+      min-width: 0;
+      overflow: hidden;
+    }
+    .item-tile:hover { border-color: var(--text-muted); }
+    .item-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .item-tile:active { transform: scale(0.97); }
+    .item-tile .tile-emoji { font-size: 2.8rem; line-height: 1; margin-bottom: 8px; }
+    .item-tile .tile-name { font-size: 0.82rem; font-weight: 600; line-height: 1.3; margin-bottom: 2px; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .item-tile .tile-size { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; text-align: center; }
+    .item-tile .tile-price { display: flex; align-items: baseline; gap: 4px; font-size: 0.78rem; color: var(--accent-dark); font-weight: 600; justify-content: center; }
+    .price-retail { text-decoration: line-through; color: var(--text-muted); font-weight: 400; font-size: 0.78rem; }
+    .snap-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #2563EB;
+      background: #EFF6FF;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .savings-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-pale);
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      margin-bottom: 8px;
+    }
+    .paywall-savings {
+      text-align: center;
+      padding: 14px 16px;
+      background: var(--accent-pale);
+      border-radius: var(--r-sm);
+      margin-bottom: 20px;
+    }
+    .paywall-savings-amount {
+      font-family: var(--fh);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .paywall-savings-label {
+      font-size: 0.82rem;
+      color: var(--text-mid);
+      margin-top: 2px;
+    }
+    .item-tile .tile-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding: 3px 12px;
+      border-radius: 20px;
+      background: rgba(0,0,0,0.04);
+    }
+    .item-tile.selected .tile-status {
+      color: var(--accent-dark);
+      background: rgba(59,122,87,0.12);
+    }
+
+    /* ── Tile quantity stepper ── */
+    .tile-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-top: 8px;
+    }
+    .tile-stepper-btn {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.12s;
+      font-family: var(--ff);
+    }
+    .tile-stepper-btn:hover { border-color: var(--accent); }
+    .tile-stepper-btn:active { background: var(--accent-light); }
+    .tile-stepper-qty {
+      min-width: 30px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    /* ── Household step ── */
+    .household-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-self: stretch;
+    }
+    .household-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font-family: var(--ff);
+      font-size: 1rem;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .household-option:active { transform: scale(0.98); }
+    .household-option.active {
+      border-color: var(--accent);
+      background: var(--accent-pale);
+    }
+    .household-option-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .household-option-label {
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    /* ── Category header ── */
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cat-header .back-btn {
+      margin-bottom: 0;
+    }
+    .cat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+    .items-count {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* ── Option cards (budget, frequency, delivery, payment) ── */
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .option-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 20px;
+      border: 2.5px solid var(--border);
+      border-radius: var(--r);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 80px;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: var(--ff);
+      text-align: center;
+    }
+    .option-card:hover { border-color: var(--text-muted); }
+    .option-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .option-card:active { transform: scale(0.98); }
+    .option-card.wide { justify-content: flex-start; gap: 14px; text-align: left; position: relative; }
+    .option-icon { font-size: 1.6rem; flex-shrink: 0; line-height: 1; }
+    .option-label { font-size: 1rem; font-weight: 600; }
+    .option-content { display: flex; flex-direction: column; gap: 2px; }
+    .option-desc { font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+
+    .badge-member {
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+      background: var(--gold-bg);
+      padding: 4px 10px;
+      border-radius: 0 var(--r) 0 8px;
+    }
+
+    /* ── Custom budget stepper ── */
+    .custom-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: var(--accent-pale);
+      border-radius: var(--r);
+    }
+    .budget-display {
+      min-width: 100px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: var(--fh);
+      color: var(--accent-dark);
+    }
+
+    /* ── Stepper (quantity) ── */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-left: auto;
+    }
+    .stepper-btn {
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: var(--r-sm);
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-family: var(--ff);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.12s;
+    }
+    .stepper-btn:hover { border-color: var(--accent); }
+    .stepper-btn:active { background: var(--accent-light); }
+    .stepper-btn.lg {
+      width: 52px;
+      height: 52px;
+      font-size: 1.4rem;
+    }
+    .stepper-qty {
+      min-width: 38px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* ── Review list ── */
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .review-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .review-item:last-child { border-bottom: none; }
+    .review-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .review-name { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .remove-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.12s;
+    }
+    .remove-btn:hover { background: #fdecea; color: var(--danger); }
+
+    .review-total {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-mid);
+      padding: 0 0 4px;
+    }
+    .within-budget { color: var(--accent); font-weight: 600; text-align: center; margin-top: 6px; font-size: 0.92rem; }
+    .over-budget { color: var(--danger); font-weight: 600; text-align: center; margin-top: 6px; font-size: 0.92rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state p { margin-bottom: 20px; font-size: 1.05rem; }
+
+    /* ── Helper & note text ── */
+    .helper-text {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+    /* ── SNAP/EBT toggle ── */
+    .snap-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px 16px;
+      margin-top: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .snap-toggle.active {
+      border-color: var(--accent);
+      background: var(--accent-pale);
+    }
+    .snap-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+      background: var(--bg);
+    }
+    .snap-toggle.active .snap-checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .snap-checkbox svg {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .snap-toggle.active .snap-checkbox svg {
+      opacity: 1;
+    }
+    .snap-label {
+      flex: 1;
+    }
+    .snap-label-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .snap-label-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    /* ── Delivery slot card ── */
+    .slot-card {
+      text-align: center;
+      padding: 32px 24px;
+      background: var(--card);
+      border: 2px solid var(--accent-light);
+      border-radius: 20px;
+      margin: 24px 0 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .slot-emoji {
+      font-size: 3rem;
+      line-height: 1;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .slot-day {
+      display: block;
+      font-family: var(--fh);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .slot-time {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+      background: var(--accent-pale);
+      padding: 8px 16px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    /* ── Inline address ── */
+    .address-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      margin-top: 8px;
+    }
+    .address-inline-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .address-inline-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .address-inline-text {
+      min-width: 0;
+    }
+    .address-inline-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .address-inline-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      text-overflow: ellipsis;
+    }
+    .address-inline-edit {
+      font-family: var(--ff);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+    .address-inline-edit:hover { text-decoration: underline; }
+
+    /* ── Form inputs ── */
+    .form-section-title {
+      font-family: var(--fh);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      margin-top: 28px;
+    }
+    .form-section-title:first-of-type {
+      margin-top: 16px;
+    }
+    .form-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+    .form-field input {
+      font-family: var(--ff);
+      font-size: 1rem;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-field input:focus {
+      border-color: var(--accent);
+    }
+    .form-field input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Reassurance (payment) ── */
+    .reassurance {
+      margin: 20px 0 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reassurance-item {
+      font-size: 0.88rem;
+      color: var(--text-mid);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Post-flow screens (paywall, payment, confirmed) ── */
+    .phone-screen.postflow-active {
+      background: linear-gradient(175deg, #F2F8F4 0%, #E4EEDF 35%, #D6E5CE 70%, #CADBBE 100%);
+    }
+    .postflow-active .phone-status-bar,
+    .postflow-active .phone-bottom-bar,
+    .postflow-active #frame,
+    .postflow-active #chrome {
+      background: transparent !important;
+    }
+    .postflow-active .step-actions {
+      background: linear-gradient(to bottom, transparent, #CADBBE 40%) !important;
+      box-shadow: none !important;
+    }
+
+    /* ── Success screen ── */
+    .step-success {
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--accent);
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 24px;
+      animation: pop-in 0.5s ease forwards;
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .summary-block {
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .summary-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .summary-value { font-weight: 700; font-size: 0.95rem; }
+
+    /* ── Weekly preview ── */
+    .weekly-list {
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .weekly-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .weekly-item:last-child { border-bottom: none; }
+    .weekly-item-name { font-weight: 500; flex: 1; }
+    .weekly-item-qty { color: var(--text-muted); min-width: 36px; text-align: center; }
+    .weekly-item-price { font-weight: 600; min-width: 60px; text-align: right; }
+
+    .budget-meter { margin-bottom: 8px; }
+    .budget-meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .budget-meter-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .budget-meter-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 5px;
+      transition: width 0.4s ease;
+    }
+    .budget-meter-fill.over { background: var(--danger); }
+    .budget-meter-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: right;
+    }
+    .budget-meter-status.over { color: var(--danger); }
+
+    /* ── Paywall ── */
+    .paywall-header { text-align: center; margin-bottom: 24px; }
+    .paywall-summary {
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      margin-top: 20px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .paywall-summary-title {
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .paywall-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 0.92rem;
+    }
+    .paywall-row + .paywall-row { border-top: 1px solid var(--border); }
+    .paywall-row-label { color: var(--text-mid); }
+    .paywall-row-value { font-weight: 600; text-align: right; }
+    .paywall-benefits { margin-bottom: 24px; }
+    .paywall-benefits-title {
+      font-family: var(--fh);
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .paywall-benefit {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .paywall-check {
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .paywall-price {
+      text-align: center;
+      padding: 14px 0 4px;
+    }
+    .paywall-price-amount {
+      font-family: var(--fh);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .paywall-price-sub {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .paywall-trust {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .paywall-trust-item {
+      font-size: 0.78rem;
+      color: var(--text-mid);
+      font-weight: 500;
+    }
+    .plan-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .plan-card {
+      position: relative;
+      padding: 20px 16px 18px;
+      border: 2.5px solid var(--border);
+      border-radius: var(--r);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--ff);
+    }
+    .plan-card:hover { border-color: var(--text-muted); }
+    .plan-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .plan-card:active { transform: scale(0.97); }
+    .plan-badge {
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #fff;
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 0 var(--r) 0 8px;
+    }
+    .plan-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .plan-card.selected .plan-label { color: var(--accent-dark); }
+    .plan-price {
+      font-family: var(--fh);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .plan-unit {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .plan-card.selected .plan-price { color: var(--accent-dark); }
+    .plan-detail {
+      font-size: 0.72rem;
+      color: var(--text-mid);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .confirmed-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      justify-content: center;
+    }
+    .confirmed-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .confirmed-detail {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .confirmed-detail-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .confirmed-detail-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+    }
+    .membership-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      background: var(--gold-bg);
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+
+    /* ── Modal ── */
+    #modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(44, 36, 22, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+      animation: fade-in 0.2s ease;
+    }
+    #modal-overlay.hidden { display: none; }
+    .modal-card {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px;
+      line-height: 1;
+    }
+    .modal-card h2 {
+      font-family: var(--fh);
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+    .modal-card p {
+      color: var(--text-mid);
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .share-code {
+      margin: 20px 0;
+      padding: 16px;
+      background: var(--accent-pale);
+      border-radius: var(--r-sm);
+      border: 2px dashed var(--accent);
+    }
+    .code-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .code-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 3px;
+      font-family: var(--fh);
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 14px 28px;
+      border-radius: var(--r);
+      font-weight: 600;
+      font-size: 0.88rem;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      pointer-events: none;
+      max-width: 380px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    #toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Animations ── */
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ── Focus & accessibility ── */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button:focus:not(:focus-visible) { outline: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ── Responsive ── */
+    @media (max-height: 920px) {
+      .phone-device {
+        height: min(852px, calc(100dvh - 48px));
+      }
+    }
+    @media (max-width: 440px) {
+      body {
+        padding: 0;
+        background: var(--bg);
+      }
+      .phone-device {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+        background: var(--bg);
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+      .phone-notch,
+      .phone-home-bar,
+      .phone-btn {
+        display: none;
+      }
+      .phone-status-bar {
+        padding-top: env(safe-area-inset-top, 14px);
+      }
+    }
+    @media (max-width: 360px) {
+      html { font-size: 16px; }
+      #app { padding: 24px 18px 32px; }
+      .item-card { min-height: 110px; padding: 16px 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-device">
+    <div class="phone-btn power"></div>
+    <div class="phone-btn vol-up"></div>
+    <div class="phone-btn vol-down"></div>
+    <div class="phone-btn silent"></div>
+    <div class="phone-screen">
+      <div class="phone-notch"></div>
+      <div class="phone-status-bar">
+        <span class="status-time">9:41</span>
+        <span class="status-icons">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M1.5 4.5h2a1 1 0 011 1v5a1 1 0 01-1 1h-2a1 1 0 01-1-1v-5a1 1 0 011-1zm4.5-2h2a1 1 0 011 1v7a1 1 0 01-1 1H6a1 1 0 01-1-1v-7a1 1 0 011-1zm4.5-2h2a1 1 0 011 1v9a1 1 0 01-1 1h-2a1 1 0 01-1-1v-9a1 1 0 011-1z"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 3.6a5.7 5.7 0 014.2 1.8.65.65 0 01-.9.9A4.4 4.4 0 008 5a4.4 4.4 0 00-3.3 1.3.65.65 0 01-.9-.9A5.7 5.7 0 018 3.6zm0-3.1a8.9 8.9 0 016.5 2.8.65.65 0 01-.9.9A7.6 7.6 0 008 1.9 7.6 7.6 0 002.4 4.2a.65.65 0 01-.9-.9A8.9 8.9 0 018 .5zm0 6.2a2.5 2.5 0 012 .9.65.65 0 01-.9.9 1.2 1.2 0 00-1.1-.5c-.4 0-.8.2-1.1.5a.65.65 0 01-.9-.9 2.5 2.5 0 012-.9zM8 9.2a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="currentColor"><rect x="0" y="1" width="22" height="11" rx="2.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="1"/><rect x="2" y="3" width="17" height="7" rx="1" fill="currentColor"/><path d="M23.5 4.5v4a2 2 0 000-4z" opacity="0.4"/></svg>
+        </span>
+      </div>
+      <div id="frame">
+        <header id="chrome">
+          <div id="progress-track"><div id="progress-fill"></div></div>
+          <div id="budget-chip"></div>
+        </header>
+        <main id="app"></main>
+      </div>
+      <div id="modal-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Family help">
+        <div class="modal-card">
+          <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+          <h2>Let a family member help</h2>
+          <p>Share this code with someone you trust. They can set up your weekly groceries for you.</p>
+          <div class="share-code">
+            <span class="code-label">Share this code</span>
+            <span class="code-value">GRN-4829</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:20px;">
+            Give them this code and they can finish setup from their own phone.
+          </p>
+          <button class="btn btn-primary" id="modal-done-btn">Got it</button>
+        </div>
+      </div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div class="phone-home-bar"></div>
+    </div>
+  </div>
+
+<script>
+/* ── Data ── */
+const CATEGORIES = [
+  { id: 'dairy', name: 'Dairy & Eggs', items: [
+    { id: 'eggs',    name: 'Eggs, 1 doz',                      icon: '🥚', price: 4.29 },
+    { id: 'milk',    name: 'Whole Milk, 1 gal',                icon: '🥛', price: 3.99 },
+    { id: 'cheese',  name: 'Cheddar Cheese, 8 oz',              icon: '🧀', price: 4.99 },
+    { id: 'butter',  name: 'Unsalted Butter, 1 lb',            icon: '🧈', price: 3.79 },
+    { id: 'yogurt',  name: 'Greek Yogurt, 32 oz',               icon: '🥛', price: 5.49 },
+  ]},
+  { id: 'produce', name: 'Produce', items: [
+    { id: 'bananas',  name: 'Bananas, 1 bunch (~6)',      icon: '🍌', price: 1.49 },
+    { id: 'apples',   name: 'Gala Apples, 3 lb bag',     icon: '🍎', price: 4.99 },
+    { id: 'potatoes', name: 'Russet Potatoes, 5 lb bag',  icon: '🥔', price: 3.99 },
+    { id: 'onions',   name: 'Yellow Onions, 3 lb bag',    icon: '🧅', price: 2.99 },
+    { id: 'spinach',  name: 'Baby Spinach, 5 oz box',     icon: '🥬', price: 3.49 },
+    { id: 'carrots',  name: 'Baby Carrots, 1 lb bag',     icon: '🥕', price: 1.99 },
+    { id: 'tomatoes', name: 'Roma Tomatoes, 1 lb',         icon: '🍅', price: 2.49 },
+    { id: 'avocados', name: 'Hass Avocados, 4 ct',         icon: '🥑', price: 3.99 },
+    { id: 'lemons',   name: 'Lemons, 2 lb bag',            icon: '🍋', price: 2.99 },
+    { id: 'broccoli', name: 'Broccoli Crowns, 1 lb',       icon: '🥦', price: 2.49 },
+    { id: 'bell-pepper', name: 'Bell Peppers, 3 ct',       icon: '🫑', price: 3.49 },
+    { id: 'garlic',   name: 'Garlic, 3 ct',                icon: '🧄', price: 1.49 },
+  ]},
+  { id: 'pantry', name: 'Pantry & Household', items: [
+    { id: 'coffee',        name: 'Ground Coffee, Medium Roast, 12 oz', icon: '☕', price: 7.99 },
+    { id: 'peanut-butter', name: 'Creamy Peanut Butter, 16 oz',       icon: '🥜', price: 3.99 },
+    { id: 'canned-beans',  name: 'Black Beans, 15 oz can',            icon: '🫘', price: 1.29 },
+    { id: 'olive-oil',     name: 'Extra Virgin Olive Oil, 16 oz',     icon: '🫒', price: 6.99 },
+    { id: 'paper-towels',  name: 'Paper Towels, 6 rolls',             icon: '🧻', price: 5.99 },
+    { id: 'dish-soap',     name: 'Dish Soap, 22 oz',                  icon: '🧴', price: 3.49 },
+    { id: 'trash-bags',    name: 'Kitchen Trash Bags, 40 ct',         icon: '🗑️', price: 8.99 },
+    { id: 'sugar',         name: 'Granulated Sugar, 4 lb',             icon: '🍬', price: 3.29 },
+    { id: 'flour',         name: 'All-Purpose Flour, 5 lb',            icon: '🌾', price: 3.99 },
+    { id: 'canned-tomato', name: 'Diced Tomatoes, 14.5 oz can',       icon: '🍅', price: 1.49 },
+    { id: 'chicken-broth', name: 'Chicken Broth, 32 oz',              icon: '🍲', price: 2.99 },
+    { id: 'laundry-det',   name: 'Laundry Detergent, 50 oz',          icon: '🧺', price: 9.99 },
+  ]},
+];
+
+const TIME_SLOTS = [
+  { day: 'Tuesday',   time: '10 am – 12 pm', label: 'morning'   },
+  { day: 'Wednesday', time: '2 pm – 4 pm',   label: 'afternoon' },
+  { day: 'Thursday',  time: '10 am – 12 pm', label: 'morning'   },
+  { day: 'Saturday',  time: '9 am – 11 am',  label: 'morning'   },
+];
+
+const ITEMS = {};
+CATEGORIES.forEach(c => c.items.forEach(i => ITEMS[i.id] = i));
+
+const STEP_ORDER = [
+  'welcome','household','budget',
+  'cat-0','cat-1','cat-2',
+  'delivery','window','success'
+];
+
+const SCALABLE_ITEMS = new Set([
+  'eggs', 'milk', 'yogurt', 'bananas', 'apples',
+  'chicken-broth', 'canned-beans', 'canned-tomato'
+]);
+
+/* ── State ── */
+const state = {
+  step: 'welcome',
+  household: 1,
+  selected: { eggs: 1, milk: 1, bananas: 1 },
+  budget: '75',
+  budgetAmount: 75,
+  frequency: 'weekly',
+  deliveryMode: 'door',
+  timeSlotIdx: 0,
+  paymentMethod: 'new',
+  isMember: false,
+  snapEbt: false,
+  membershipPlan: 'annual',
+  address: '42 Oak Street, Apt 3B, Springfield, IL 62704',
+  firstName: '',
+  phone: '',
+};
+
+/* ── DOM refs ── */
+const app = document.getElementById('app');
+const progressTrack = document.getElementById('progress-track');
+const progressFill = document.getElementById('progress-fill');
+const budgetChip = document.getElementById('budget-chip');
+
+/* ── Helpers ── */
+function getTotal() {
+  let t = 0;
+  for (const [id, qty] of Object.entries(state.selected)) {
+    if (ITEMS[id]) t += ITEMS[id].price * qty;
+  }
+  return t;
+}
+
+function selectedCount() { return Object.keys(state.selected).length; }
+
+function getRetail(p) {
+  return Math.round(p / 0.7 * 2) / 2 - 0.01;
+}
+
+function splitName(fullName) {
+  const i = fullName.lastIndexOf(',');
+  if (i < 0) return { name: fullName, size: '' };
+  return { name: fullName.slice(0, i).trim(), size: fullName.slice(i + 1).trim() };
+}
+
+function getRetailTotal() {
+  let t = 0;
+  for (const [id, qty] of Object.entries(state.selected)) {
+    if (ITEMS[id]) t += getRetail(ITEMS[id].price) * qty;
+  }
+  return t;
+}
+
+/* ── Navigation ── */
+function goTo(step) {
+  if (state.step === step) return;
+  app.classList.add('fade-out');
+  setTimeout(() => {
+    state.step = step;
+    render();
+    app.scrollTop = 0;
+    void app.offsetHeight;
+    app.classList.remove('fade-out');
+  }, 180);
+}
+
+function getProgressPct() {
+  const idx = STEP_ORDER.indexOf(state.step);
+  if (idx < 0) return 100;
+  return Math.round((idx / (STEP_ORDER.length - 1)) * 100);
+}
+
+/* ── Chrome update ── */
+function updateChrome() {
+  const postFlow = ['paywall', 'payment', 'confirmed'];
+  const screen = document.querySelector('.phone-screen');
+  if (state.step === 'welcome') {
+    progressTrack.style.opacity = '0';
+    screen.classList.add('welcome-active');
+    screen.classList.remove('postflow-active');
+  } else {
+    screen.classList.remove('welcome-active');
+    if (postFlow.includes(state.step) || state.step === 'success') {
+      progressTrack.style.opacity = '0';
+      screen.classList.add('postflow-active');
+    } else {
+      progressTrack.style.opacity = '1';
+      progressFill.style.width = getProgressPct() + '%';
+      screen.classList.remove('postflow-active');
+    }
+  }
+
+  budgetChip.classList.remove('visible');
+}
+
+/* ── Render dispatcher ── */
+function render() {
+  const s = state.step;
+  let html;
+  if (s.startsWith('cat-')) {
+    html = renderCategory(parseInt(s.split('-')[1]));
+  } else {
+    const map = {
+      welcome: renderWelcome,
+      household: renderHousehold,
+      review: renderReview,
+      budget: renderBudget,
+      frequency: renderFrequency,
+      delivery: renderDelivery,
+      window: renderWindow,
+      address: renderAddress,
+      payment: renderPayment,
+      success: renderSuccess,
+      paywall: renderPaywall,
+      confirmed: renderConfirmed,
+    };
+    html = (map[s] || renderWelcome)();
+  }
+  app.innerHTML = html;
+  updateChrome();
+  const fnInput = document.getElementById('first-name');
+  const phInput = document.getElementById('phone');
+  if (fnInput) fnInput.addEventListener('input', e => { state.firstName = e.target.value; });
+  if (phInput) phInput.addEventListener('input', e => { state.phone = e.target.value; });
+}
+
+/* ──────────────────────────────────────
+   Render functions
+   ────────────────────────────────────── */
+
+function renderWelcome() {
+  return `
+    <section class="step step-welcome">
+      <div class="hero-image">
+        <img src="assets/hero.png" alt="Grocery delivery">
+      </div>
+      <h1>Groceries made easy</h1>
+      <div class="welcome-features">
+        <div class="welcome-feature">
+          <span class="welcome-feature-icon">💰</span>
+          <span class="welcome-feature-text"><strong>Save up to 30%</strong> on weekly groceries</span>
+        </div>
+        <div class="welcome-feature">
+          <span class="welcome-feature-icon">📦</span>
+          <span class="welcome-feature-text"><strong>Hassle-free delivery</strong> reliable, every week</span>
+        </div>
+        <div class="welcome-feature">
+          <span class="welcome-feature-icon">🪪</span>
+          <span class="welcome-feature-text"><strong>SNAP EBT friendly</strong></span>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="household">Get Started</button>
+        <button class="btn btn-ghost" data-action="show-modal">Ask family to help</button>
+      </div>
+    </section>`;
+}
+
+function renderHousehold() {
+  const n = state.household;
+
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="welcome">\u2190 Back</button>
+      <h1>Who are you shopping for?</h1>
+      <p class="step-desc">We'll suggest the right amounts.</p>
+      <div class="household-options">
+        <button class="household-option${n === 1 ? ' active' : ''}" data-action="household-set" data-value="1">
+          <span class="household-option-icon">🧑</span>
+          <span class="household-option-label">Just myself</span>
+        </button>
+        <button class="household-option${n === 2 ? ' active' : ''}" data-action="household-set" data-value="2">
+          <span class="household-option-icon">👫</span>
+          <span class="household-option-label">2 people</span>
+        </button>
+        <button class="household-option${n >= 3 ? ' active' : ''}" data-action="household-set" data-value="4">
+          <span class="household-option-icon">🏠</span>
+          <span class="household-option-label">Big household</span>
+        </button>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="budget">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderCategory(idx) {
+  const cat = CATEGORIES[idx];
+  const prev = idx > 0 ? 'cat-' + (idx - 1) : 'budget';
+  const next = idx < CATEGORIES.length - 1 ? 'cat-' + (idx + 1) : 'delivery';
+  const nextLabel = 'Next';
+  const count = selectedCount();
+  const total = getTotal();
+
+  return `
+    <section class="step">
+      <div class="cat-header">
+        <button class="back-btn" data-go="${prev}">\u2190 Back</button>
+        <span class="cat-label">${idx + 1} of ${CATEGORIES.length}</span>
+      </div>
+      <h1>${cat.name}</h1>
+      <p class="step-desc">Tap items to add them to your list</p>
+      <div class="item-grid">
+        ${cat.items.map(item => {
+          const sel = state.selected[item.id] !== undefined;
+          const sn = splitName(item.name);
+          if (sel) {
+            const qty = state.selected[item.id];
+            return `
+              <div class="item-tile selected" aria-label="${sn.name}, quantity ${qty}">
+                <span class="tile-emoji">${item.icon}</span>
+                <span class="tile-name">${sn.name}</span>
+                ${sn.size ? '<span class="tile-size">' + sn.size + '</span>' : ''}
+                <span class="tile-price"><span class="price-retail">$${getRetail(item.price).toFixed(2)}</span> $${item.price.toFixed(2)}</span>
+                <div class="tile-stepper">
+                  <button class="tile-stepper-btn" data-action="qty-down" data-value="${item.id}">\u2212</button>
+                  <span class="tile-stepper-qty">${qty}</span>
+                  <button class="tile-stepper-btn" data-action="qty-up" data-value="${item.id}">+</button>
+                </div>
+              </div>`;
+          }
+          return `
+            <button class="item-tile"
+                    data-action="toggle" data-value="${item.id}"
+                    aria-pressed="false">
+              <span class="tile-emoji">${item.icon}</span>
+              <span class="tile-name">${sn.name}</span>
+              ${sn.size ? '<span class="tile-size">' + sn.size + '</span>' : ''}
+              <span class="tile-price"><span class="price-retail">$${getRetail(item.price).toFixed(2)}</span> $${item.price.toFixed(2)}</span>
+              <span class="tile-status">+ Add</span>
+            </button>`;
+        }).join('')}
+      </div>
+      <div class="step-actions">
+        <p class="items-count">${count} item${count !== 1 ? 's' : ''} \u00b7 Est. $${total.toFixed(2)} / $${state.budgetAmount}</p>
+        <button class="btn btn-primary" data-go="${next}">${nextLabel}</button>
+      </div>
+    </section>`;
+}
+
+function renderReview() {
+  const ids = Object.keys(state.selected);
+  const total = getTotal();
+  const hasBudget = state.budget !== null;
+
+  if (ids.length === 0) {
+    return `
+      <section class="step">
+        <button class="back-btn" data-go="cat-2">\u2190 Back</button>
+        <h1>Your Grocery List</h1>
+        <div class="empty-state">
+          <p>No items selected yet.</p>
+          <button class="btn btn-secondary" data-go="cat-0">Browse categories</button>
+        </div>
+      </section>`;
+  }
+
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="cat-2">\u2190 Back</button>
+      <h1>Your Grocery List</h1>
+      <p class="step-desc">${ids.length} item${ids.length !== 1 ? 's' : ''} selected</p>
+      <div class="weekly-list">
+        ${ids.map(id => {
+          const item = ITEMS[id];
+          const qty = state.selected[id];
+          return `
+            <div class="weekly-item">
+              <span class="weekly-item-name">${item.icon} ${item.name}</span>
+              <span class="weekly-item-qty">&times;${qty}</span>
+              <span class="weekly-item-price">$${(item.price * qty).toFixed(2)}</span>
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="step-actions">
+        <div class="review-total">Estimated total: <strong>$${total.toFixed(2)}</strong></div>
+        <button class="btn btn-primary" data-go="delivery">Confirm List</button>
+      </div>
+    </section>`;
+}
+
+function renderBudget() {
+  const opts = [
+    { value: '50',  label: '$50'  },
+    { value: '75',  label: '$75'  },
+    { value: '100', label: '$100' },
+    { value: 'custom', label: 'Custom' },
+  ];
+
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="household">\u2190 Back</button>
+      <h1>Stay within your budget</h1>
+      <p class="step-desc">Set your weekly spending target.</p>
+      <div class="option-grid">
+        ${opts.map(o => `
+          <button class="option-card${state.budget === o.value ? ' selected' : ''}"
+                  data-action="set-budget" data-value="${o.value}">
+            <span class="option-label">${o.label}</span>
+          </button>
+        `).join('')}
+      </div>
+      ${state.budget === 'custom' ? `
+        <div class="custom-stepper">
+          <button class="stepper-btn lg" data-action="budget-adjust" data-value="-5">\u2212</button>
+          <span class="budget-display">$${state.budgetAmount}</span>
+          <button class="stepper-btn lg" data-action="budget-adjust" data-value="5">+</button>
+        </div>
+      ` : ''}
+      <p class="helper-text">We'll help you stay within this amount.</p>
+      <div class="snap-toggle${state.snapEbt ? ' active' : ''}" data-action="toggle-snap">
+        <div class="snap-checkbox">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="snap-label">
+          <div class="snap-label-title">Prioritize SNAP/EBT items</div>
+          <div class="snap-label-desc">We'll highlight items that qualify for SNAP/EBT benefits.</div>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="cat-0">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderFrequency() {
+  const opts = [
+    { value: 'weekly',   icon: '📅', label: 'Every week'    },
+    { value: 'biweekly', icon: '📆', label: 'Every 2 weeks' },
+  ];
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="review">\u2190 Back</button>
+      <h1>How often should we prepare this?</h1>
+      <div class="option-stack" style="margin-top:8px">
+        ${opts.map(o => `
+          <button class="option-card wide${state.frequency === o.value ? ' selected' : ''}"
+                  data-action="set-frequency" data-value="${o.value}">
+            <span class="option-icon">${o.icon}</span>
+            <span class="option-label">${o.label}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="delivery">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderDelivery() {
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="cat-${CATEGORIES.length - 1}">\u2190 Back</button>
+      <h1>How should we deliver your groceries?</h1>
+      <div class="option-stack" style="margin-top:8px">
+        <button class="option-card wide${state.deliveryMode === 'door' ? ' selected' : ''}"
+                data-action="set-delivery" data-value="door">
+          <span class="option-icon">🚪</span>
+          <div class="option-content">
+            <span class="option-label">Leave at my door</span>
+            <span class="option-desc">I'll bring everything inside myself</span>
+          </div>
+        </button>
+        <button class="option-card wide${state.deliveryMode === 'inside' ? ' selected' : ''}"
+                data-action="set-delivery" data-value="inside">
+          <span class="option-icon">🏠</span>
+          <div class="option-content">
+            <span class="option-label">Bring groceries inside</span>
+            <span class="option-desc">Help placing items in my pantry & fridge</span>
+          </div>
+        </button>
+      </div>
+      <p class="helper-text">You can change this anytime.</p>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="window">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderWindow() {
+  const slot = TIME_SLOTS[state.timeSlotIdx];
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="delivery">\u2190 Back</button>
+      <h1>Your delivery will come</h1>
+      <div class="slot-card">
+        <span class="slot-emoji">📦</span>
+        <span class="slot-day">Every ${slot.day} ${slot.label}</span>
+        <span class="slot-time">${slot.time}</span>
+      </div>
+      <div style="text-align:center">
+        <button class="btn btn-ghost" data-action="change-slot">Change time window</button>
+      </div>
+      <div class="address-inline">
+        <div class="address-inline-content">
+          <span class="address-inline-icon">📍</span>
+          <div class="address-inline-text">
+            <div class="address-inline-label">Delivering to</div>
+            <div class="address-inline-value">${state.address}</div>
+          </div>
+        </div>
+        <button class="address-inline-edit" data-action="edit-address">Edit</button>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="success">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderAddress() {
+  const slot = TIME_SLOTS[state.timeSlotIdx];
+  const del = state.deliveryMode === 'inside' ? 'Inside home' : 'Leave at door';
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="window">\u2190 Back</button>
+      <h1>Confirm your address</h1>
+      <p class="step-desc">Where should we deliver your groceries?</p>
+      <div class="address-block">
+        <div class="map-placeholder">
+          <div class="map-pin-wrapper">
+            <span class="map-pin">📍</span>
+            <span class="map-pin-shadow"></span>
+          </div>
+        </div>
+        <div class="address-card">
+          <div class="address-label">Delivery address</div>
+          <p class="address-text">${state.address}</p>
+          <button class="address-edit" data-action="edit-address">Edit</button>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="success">Next</button>
+      </div>
+    </section>`;
+}
+
+function renderPayment() {
+  const methods = [
+    { id: 'new',   icon: '💳', label: 'Credit Card',         desc: 'Add a credit or debit card' },
+    { id: 'snap',  icon: '🏛️', label: 'SNAP / EBT Benefits', desc: 'Pay with your benefits card' },
+  ];
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="paywall">\u2190 Back</button>
+      <h1>Finish setting up your account</h1>
+
+      <div class="form-section-title">Your Information</div>
+      <div class="form-fields">
+        <div class="form-field">
+          <label for="first-name">First name</label>
+          <input type="text" id="first-name" placeholder="Jane" value="${state.firstName}" data-action="set-firstname">
+        </div>
+        <div class="form-field">
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" placeholder="(555) 123-4567" value="${state.phone}" data-action="set-phone">
+        </div>
+      </div>
+
+      <div class="form-section-title">Payment</div>
+      <div class="option-stack">
+        ${methods.map(m => `
+          <button class="option-card wide${state.paymentMethod === m.id ? ' selected' : ''}"
+                  data-action="set-payment" data-value="${m.id}">
+            <span class="option-icon">${m.icon}</span>
+            <div class="option-content">
+              <span class="option-label">${m.label}</span>
+              <span class="option-desc">${m.desc}</span>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+      <p class="step-desc" style="margin-top:16px; font-size:0.82rem;">Your payment is secure and there are no surprise charges.</p>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="confirmed">Complete Setup</button>
+      </div>
+    </section>`;
+}
+
+function renderSuccess() {
+  const slot = TIME_SLOTS[state.timeSlotIdx];
+  const total = getTotal();
+  const del = state.deliveryMode === 'inside' ? 'Inside your home' : 'Left at door';
+  const freq = state.frequency === 'weekly'
+    ? 'Every ' + slot.day + ' ' + slot.label
+    : 'Every other ' + slot.day;
+
+  return `
+    <section class="step step-success">
+      <div class="success-icon">✓</div>
+      <h1>Your groceries are ready each week</h1>
+
+      <div class="paywall-summary">
+        <div class="paywall-summary-title">Your weekly groceries</div>
+        <div class="paywall-row">
+          <span class="paywall-row-label">Grocery store price</span>
+          <span class="paywall-row-value price-retail" style="font-size:0.88rem">$${getRetailTotal().toFixed(2)}</span>
+        </div>
+        <div class="paywall-row">
+          <span class="paywall-row-label">Your price</span>
+          <span class="paywall-row-value" style="color:var(--accent)">$${total.toFixed(2)}</span>
+        </div>
+        <div class="paywall-row">
+          <span class="paywall-row-label">Your budget</span>
+          <span class="paywall-row-value">$${state.budgetAmount}</span>
+        </div>
+        <div class="paywall-row">
+          <span class="paywall-row-label">Delivery</span>
+          <span class="paywall-row-value">${freq}</span>
+        </div>
+        <div class="paywall-row">
+          <span class="paywall-row-label">Delivery type</span>
+          <span class="paywall-row-value">${del}</span>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="paywall">See membership options</button>
+      </div>
+    </section>`;
+}
+
+function renderWeeklyPreview() {
+  const slot = TIME_SLOTS[state.timeSlotIdx];
+  const ids = Object.keys(state.selected);
+  const total = getTotal();
+  const pct = Math.min(100, (total / state.budgetAmount) * 100);
+  const isOver = total > state.budgetAmount;
+
+  return `
+    <section class="step">
+      <h1>Your order for next ${slot.day}</h1>
+      <p class="step-desc">Just confirm — we'll handle the rest.</p>
+      <div class="weekly-list">
+        ${ids.map(id => {
+          const item = ITEMS[id];
+          const qty = state.selected[id];
+          return `
+            <div class="weekly-item">
+              <span class="weekly-item-name">${item.icon} ${item.name}</span>
+              <span class="weekly-item-qty">&times;${qty}</span>
+              <span class="weekly-item-price">$${(item.price * qty).toFixed(2)}</span>
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="budget-meter">
+        <div class="budget-meter-labels">
+          <span>Estimated: $${total.toFixed(2)}</span>
+          <span>Budget: $${state.budgetAmount}</span>
+        </div>
+        <div class="budget-meter-track">
+          <div class="budget-meter-fill${isOver ? ' over' : ''}" style="width:${pct}%"></div>
+        </div>
+        <div class="budget-meter-status${isOver ? ' over' : ''}">
+          ${isOver
+            ? '\u26A0 Over budget by $' + (total - state.budgetAmount).toFixed(2)
+            : '✓ Within budget'}
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-go="paywall">Confirm Order</button>
+        <button class="btn btn-ghost" data-go="success">Back to summary</button>
+      </div>
+    </section>`;
+}
+
+function renderPaywall() {
+  const total = getTotal();
+  const savings = getRetailTotal() - total;
+  const isAnnual = state.membershipPlan === 'annual';
+
+  return `
+    <section class="step">
+      <button class="back-btn" data-go="success">\u2190 Back</button>
+      <div class="paywall-header">
+        <h1>Become a member</h1>
+      </div>
+
+      <div class="paywall-savings">
+        <div class="paywall-savings-amount">You save $${savings.toFixed(2)} per week</div>
+        <div class="paywall-savings-label">compared to grocery store prices</div>
+      </div>
+
+      <div class="plan-picker">
+        <button class="plan-card${!isAnnual ? ' selected' : ''}"
+                data-action="set-plan" data-value="monthly">
+          <div class="plan-label">Monthly</div>
+          <div class="plan-price">$12<span class="plan-unit">/mo</span></div>
+          <div class="plan-detail">Billed monthly</div>
+        </button>
+        <button class="plan-card${isAnnual ? ' selected' : ''}"
+                data-action="set-plan" data-value="annual">
+          <span class="plan-badge">Save 33%</span>
+          <div class="plan-label">Annual</div>
+          <div class="plan-price">$8<span class="plan-unit">/mo</span></div>
+          <div class="plan-detail">$96 billed yearly</div>
+        </button>
+      </div>
+
+      <div class="paywall-benefits">
+        <div class="paywall-benefit">
+          <span class="paywall-check">\u2713</span>
+          <span>Save up to 30% on groceries</span>
+        </div>
+        <div class="paywall-benefit">
+          <span class="paywall-check">\u2713</span>
+          <span><strong>Free shipping</strong> on all orders</span>
+        </div>
+        <div class="paywall-benefit">
+          <span class="paywall-check">\u2713</span>
+          <span>3 same-day delivery passes per month</span>
+        </div>
+        <div class="paywall-benefit">
+          <span class="paywall-check">\u2713</span>
+          <span>Reliably delivered to your door every week</span>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn btn-primary" data-action="start-membership">Start membership</button>
+      </div>
+    </section>`;
+}
+
+function renderConfirmed() {
+  const slot = TIME_SLOTS[state.timeSlotIdx];
+  const del = state.deliveryMode === 'inside' ? 'Placed inside' : 'Left at door';
+
+  return `
+    <section class="step step-success">
+      <div class="confirmed-content">
+        <div class="success-icon">\u2713</div>
+        <h1>You're all set!</h1>
+        <p class="step-desc" style="margin-bottom:20px">Your membership is active and your first delivery is on its way.</p>
+        <div class="confirmed-details">
+          <div class="confirmed-detail">
+            <span class="confirmed-detail-icon">📦</span>
+            <span class="confirmed-detail-text">Every ${slot.day}, ${slot.time}</span>
+          </div>
+          <div class="confirmed-detail">
+            <span class="confirmed-detail-icon">📍</span>
+            <span class="confirmed-detail-text">${del}</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn btn-primary" data-action="done">Done</button>
+      </div>
+    </section>`;
+}
+
+/* ── Event delegation ── */
+app.addEventListener('click', e => {
+  const goEl = e.target.closest('[data-go]');
+  if (goEl) {
+    goTo(goEl.dataset.go);
+    return;
+  }
+
+  const actionEl = e.target.closest('[data-action]');
+  if (!actionEl) return;
+
+  const action = actionEl.dataset.action;
+  const value = actionEl.dataset.value;
+
+  switch (action) {
+    case 'toggle':
+      if (state.selected[value]) delete state.selected[value];
+      else state.selected[value] = SCALABLE_ITEMS.has(value) ? state.household : 1;
+      render();
+      break;
+
+    case 'qty-up':
+      if (state.selected[value] !== undefined) { state.selected[value]++; render(); }
+      break;
+
+    case 'qty-down':
+      if (state.selected[value] > 1) { state.selected[value]--; render(); }
+      else if (state.selected[value] === 1) { delete state.selected[value]; render(); }
+      break;
+
+    case 'household-set':
+      state.household = parseInt(value);
+      for (const id of Object.keys(state.selected)) {
+        if (SCALABLE_ITEMS.has(id)) state.selected[id] = state.household;
+      }
+      render();
+      break;
+
+    case 'remove':
+      delete state.selected[value];
+      render();
+      break;
+
+    case 'set-budget':
+      state.budget = value;
+      if (value !== 'custom') state.budgetAmount = parseInt(value);
+      render();
+      break;
+
+    case 'toggle-snap':
+      state.snapEbt = !state.snapEbt;
+      render();
+      break;
+
+    case 'budget-adjust': {
+      const next = state.budgetAmount + parseInt(value);
+      state.budgetAmount = Math.max(25, Math.min(200, next));
+      render();
+      break;
+    }
+
+    case 'set-frequency':
+      state.frequency = value;
+      render();
+      break;
+
+    case 'set-delivery':
+      state.deliveryMode = value;
+      render();
+      break;
+
+    case 'change-slot':
+      state.timeSlotIdx = (state.timeSlotIdx + 1) % TIME_SLOTS.length;
+      render();
+      break;
+
+    case 'set-payment':
+      state.paymentMethod = value;
+      render();
+      break;
+
+    case 'set-plan':
+      state.membershipPlan = value;
+      render();
+      break;
+
+    case 'start-membership':
+      state.isMember = true;
+      goTo('payment');
+      break;
+
+    case 'show-modal':
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      break;
+
+    case 'edit-address':
+      showToast('In the full app, you can edit your address here');
+      break;
+
+    case 'confirm-order':
+      showToast('Order confirmed for ' + TIME_SLOTS[state.timeSlotIdx].day + '!');
+      break;
+
+    case 'done':
+      showToast('Welcome! You\'re all set.');
+      break;
+  }
+});
+
+/* ── Modal ── */
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-done-btn').addEventListener('click', () => {
+  closeModal();
+  showToast('They can use code GRN-4829 to help set up');
+});
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+}
+
+/* ── Init ── */
+render();
+</script>
+</body>
+</html>
